@@ -72,4 +72,20 @@ class SettingsController extends Controller
 
         return back()->with('success', 'WhatsApp CRM settings saved.');
     }
+
+    public function syncProfile(WhatsAppCloudService $wa): RedirectResponse
+    {
+        $res = $wa->getBusinessProfile();
+        if (! $res['ok']) {
+            return back()->with('error', 'Failed to sync profile from Meta: ' . ($res['error'] ?? ''));
+        }
+
+        $p = $res['profile'];
+        Setting::setValue('business_about', $p['about'] ?? '');
+        Setting::setValue('business_address', $p['address'] ?? '');
+        Setting::setValue('business_email', $p['email'] ?? '');
+        Setting::setValue('business_website', $p['websites'][0] ?? '');
+
+        return back()->with('success', 'Business Profile synced from Meta.');
+    }
 }

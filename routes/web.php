@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/sync-profile', [SettingsController::class, 'syncProfile'])->name('settings.sync-profile');
 });
 
 // Meta WhatsApp Cloud API Webhook (public)

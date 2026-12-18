@@ -42,7 +42,12 @@
     </div>
 
     <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white fw-semibold">NCD Laboratories Business Profile</div>
+        <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+            <span>NCD Laboratories Business Profile</span>
+            <button type="submit" form="syncProfileForm" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-arrow-repeat me-1"></i> Sync from Meta
+            </button>
+        </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-6">
@@ -76,5 +81,9 @@
     </div>
 
     <button type="submit" class="btn btn-success px-4 fw-semibold">Save Settings</button>
+</form>
+
+<form id="syncProfileForm" action="{{ route('settings.sync-profile') }}" method="POST" class="d-none">
+    @csrf
 </form>
 @endsection

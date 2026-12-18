@@ -174,6 +174,23 @@ class WhatsAppCloudService
         return ['ok' => false, 'error' => $json['error']['message'] ?? ('HTTP ' . $res->status())];
     }
 
+    public function getBusinessProfile(): array
+    {
+        if (! $this->isConfigured()) {
+            return ['ok' => false, 'error' => 'Phone Number ID and Access Token are required.'];
+        }
+
+        $url = "https://graph.facebook.com/{$this->graphVersion}/{$this->phoneNumberId()}/whatsapp_business_profile?fields=about,address,description,email,profile_picture_url,websites,vertical";
+        $res = Http::withToken($this->accessToken())->timeout(20)->get($url);
+        $json = $res->json() ?? [];
+
+        if ($res->successful() && ! empty($json['data'][0])) {
+            return ['ok' => true, 'profile' => $json['data'][0]];
+        }
+
+        return ['ok' => false, 'error' => $json['error']['message'] ?? ('HTTP ' . $res->status())];
+    }
+
     public function updateBusinessProfile(array $data): array
     {
         if (! $this->isConfigured()) {
