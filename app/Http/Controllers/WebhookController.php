@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Contact;
+use App\Models\Setting;
+use App\Models\WhatsAppMessage;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
+
+class WebhookController extends Controller
+{
+    public function verify(Request $request): Response
+    {
+        $mode = $request->query('hub_mode') ?? $request->query('hub.mode');
+        $token = $request->query('hub_verify_token') ?? $request->query('hub.verify_token');
+        $challenge = $request->query('hub_challenge') ?? $request->query('hub.challenge');
+
+        $expected = Setting::getValue('verify_token', 'ncdlabs_wa_verify_2026');
+
+        if ($mode === 'subscribe' && $token === $expected) {
+            return response((string) $challenge, 200)->header('Content-Type', 'text/plain');
+        }
+
+        return response('Forbidden', 403);
+    }
+
+    public function handle(Request $request)
+    {
+        $payload = $request->all();
+        Log::info('NCD Labs WA Webhook', ['payload' => $payload]);
+
+        foreach ($payload['entry'] ?? [] as $entry) {
+            foreach ($entry['changes'] ?? [] as $change) {
+                $value = $change['value'] ?? [];
+
+                // Inbound messages
+                $contactsMap = [];
+                foreach ($value['contacts'] ?? [] as $c) {
+                    $waId = $c['wa_id'] ?? '';
+                    if ($waId !== '') {
+                        $contactsMap[$waId] = $c['profile']['name'] ?? $waId;
+                    }
+                }
+
+                foreach ($value['messages'] ?? [] as $msg) {
+                    $from = $msg['from'] ?? '';
+                    if ($from === '') continue;
+
+                    $contact = Contact::firstOrCreate(
+                        ['phone' => $from],
+                        ['name' => $contactsMap[$from] ?? $from, 'opted_in' => true]
+                    );
+
+                    $type = $msg['type'] ?? 'text';
+                    $body = match ($type) {
+                        'text' => $msg['text']['body'] ?? '',
+                        'button' => $msg['button']['text'] ?? '[Button Reply]',
+                        'interactive' => $msg['interactive']['button_reply']['title']
+                            ?? $msg['interactive']['list_reply']['title']
+                            ?? '[Interactive Reply]',
+                        default => '[' . ucfirst($type) . ' message]',
+                    };
+
+                    WhatsAppMessage::firstOrCreate(
+                        ['wa_message_id' => $msg['id'] ?? null],
+                        [
+                            'contact_id' => $contact->id,
+                            'direction' => 'inbound',
+                            'type' => $type,
+                            'body' => $body,
+                            'status' => 'delivered',
+                            'raw_payload' => $msg,
+                        ]
+                    );
+
+                    $contact->increment('unread_count');
+                    $contact->update(['last_message_at' => now()]);
+                }
+
+                // Status updates
+                foreach ($value['statuses'] ?? [] as $st) {
+                    $waMsgId = $st['id'] ?? '';
+                    $status = $st['status'] ?? '';
+                    if ($waMsgId !== '' && $status !== '') {
+                        WhatsAppMessage::where('wa_message_id', $waMsgId)->update([
+                            'status' => $status,
+                            'error_message' => $st['errors'][0]['message'] ?? null,
+                        ]);
+                    }
+                }
+            }
+        }
+
+        return response()->json(['status' => 'ok']);
+    }
+}
