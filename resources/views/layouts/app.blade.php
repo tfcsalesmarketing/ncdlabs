@@ -49,6 +49,7 @@
             <a class="nav-link {{ request()->routeIs('contacts.*') ? 'active' : '' }}" href="{{ route('contacts.index') }}"><i class="bi bi-people"></i> Contacts</a>
             <a class="nav-link {{ request()->routeIs('templates.*') ? 'active' : '' }}" href="{{ route('templates.index') }}"><i class="bi bi-file-earmark-text"></i> Templates</a>
             <a class="nav-link {{ request()->routeIs('campaigns.*') ? 'active' : '' }}" href="{{ route('campaigns.index') }}"><i class="bi bi-megaphone"></i> Campaigns</a>
+            <a class="nav-link {{ request()->routeIs('chatbot.*') ? 'active' : '' }}" href="{{ route('chatbot.index') }}"><i class="bi bi-robot"></i> Chatbot &amp; Auto-Reply</a>
             <a class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.index') }}"><i class="bi bi-gear"></i> API &amp; Settings</a>
         </nav>
         <div class="mt-auto px-3 pt-3 border-top border-white border-opacity-10">
@@ -75,6 +76,7 @@
             <a class="nav-link {{ request()->routeIs('contacts.*') ? 'active' : '' }}" href="{{ route('contacts.index') }}"><i class="bi bi-people"></i> Contacts</a>
             <a class="nav-link {{ request()->routeIs('templates.*') ? 'active' : '' }}" href="{{ route('templates.index') }}"><i class="bi bi-file-earmark-text"></i> Templates</a>
             <a class="nav-link {{ request()->routeIs('campaigns.*') ? 'active' : '' }}" href="{{ route('campaigns.index') }}"><i class="bi bi-megaphone"></i> Campaigns</a>
+            <a class="nav-link {{ request()->routeIs('chatbot.*') ? 'active' : '' }}" href="{{ route('chatbot.index') }}"><i class="bi bi-robot"></i> Chatbot &amp; Auto-Reply</a>
             <a class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.index') }}"><i class="bi bi-gear"></i> API &amp; Settings</a>
         </nav>
         <div class="mt-auto px-3 pt-3 border-top border-white border-opacity-10">

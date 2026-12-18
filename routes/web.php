@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InboxController;
@@ -37,6 +38,12 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+
+    Route::get('/chatbot', [ChatbotController::class, 'index'])->name('chatbot.index');
+    Route::post('/chatbot/auto-replies', [ChatbotController::class, 'saveAutoReplies'])->name('chatbot.auto-replies');
+    Route::post('/chatbot/rules', [ChatbotController::class, 'storeRule'])->name('chatbot.rules.store');
+    Route::put('/chatbot/rules/{rule}', [ChatbotController::class, 'updateRule'])->name('chatbot.rules.update');
+    Route::delete('/chatbot/rules/{rule}', [ChatbotController::class, 'destroyRule'])->name('chatbot.rules.destroy');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
