@@ -1,4 +1,19 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Block direct access to sensitive files and directories
+    RewriteRule ^\.(env.*|ht.*|git.*|gitignore)$ - [F,L]
+    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|artisan)$ - [F,L]
+    RewriteRule ^(storage|database|bootstrap/cache|tests)/ - [F,L]
+
+    # Route root directly to Laravel front controller
+    RewriteRule ^$ public/index.php [L]
+
+    # Route non-file/non-directory requests into /public
+    RewriteCond %{REQUEST_URI} !^/ncdlabs/public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
+
+Options -Indexes

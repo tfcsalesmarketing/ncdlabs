@@ -10,13 +10,22 @@ class ChatbotRule extends Model
         'name',
         'keywords',
         'match_type',
+        'reply_type',
         'reply_text',
+        'buttons_json',
+        'media_url',
+        'template_name',
         'priority',
         'is_active',
+        'hit_count',
+        'is_fallback',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_fallback' => 'boolean',
+        'buttons_json' => 'array',
         'priority' => 'integer',
+        'hit_count' => 'integer',
     ];
 }
