@@ -11,7 +11,7 @@
         <span class="badge bg-success-subtle text-success">{{ number_format($optedInCount) }} opted-in contacts</span>
     </div>
     <div class="card-body">
-        <form method="POST" action="{{ route('campaigns.store') }}">
+        <form method="POST" action="{{ route('campaigns.store') }}" id="launchCampaignForm">
             @csrf
             <div class="row g-3">
                 <div class="col-md-4">
@@ -54,7 +54,7 @@
                     <input type="url" name="header_media_url" class="form-control form-control-sm" placeholder="https://...">
                 </div>
                 <div class="col-12">
-                    <button type="submit" class="btn btn-sm btn-wa px-4 fw-semibold" onclick="return confirm('Send this broadcast campaign now?')"><i class="bi bi-send me-1"></i>Launch Broadcast</button>
+                    <button type="submit" id="launchCampaignBtn" class="btn btn-sm btn-wa px-4 fw-semibold"><i class="bi bi-send me-1"></i>Launch Broadcast</button>
                 </div>
             </div>
         </form>
@@ -76,6 +76,7 @@
                     <th>Replied</th>
                     <th>Failed</th>
                     <th>Date</th>
+                    <th>Status</th>
                     <th class="text-end">Report</th>
                 </tr>
             </thead>
@@ -94,12 +95,15 @@
                         <td>{{ $camp->replied_count }}</td>
                         <td class="text-danger fw-semibold">{{ $camp->failed_count }}</td>
                         <td>{{ $camp->created_at?->format('d M Y, h:i A') }}</td>
+                        <td>
+                            <span class="badge {{ $camp->status === 'completed' ? 'bg-success-subtle text-success' : ($camp->status === 'sending' ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary') }} text-capitalize">{{ $camp->status }}</span>
+                        </td>
                         <td class="text-end">
                             <a href="{{ route('campaigns.show', $camp) }}" class="btn btn-sm btn-outline-primary py-0">Full Report</a>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="10" class="text-center text-muted py-4">No campaigns launched yet.</td></tr>
+                    <tr><td colspan="11" class="text-center text-muted py-4">No campaigns launched yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -115,6 +119,22 @@ document.getElementById('campTplSel')?.addEventListener('change', function() {
 });
 document.getElementById('campTargetType')?.addEventListener('change', function() {
     document.getElementById('campTagsWrap')?.classList.toggle('d-none', this.value !== 'tags');
+});
+document.getElementById('launchCampaignForm')?.addEventListener('submit', function(e) {
+    const btn = document.getElementById('launchCampaignBtn');
+    if (btn?.dataset.submitted === '1') {
+        e.preventDefault();
+        return;
+    }
+    if (!confirm('Send this broadcast campaign once to every unique contact?')) {
+        e.preventDefault();
+        return;
+    }
+    if (btn) {
+        btn.dataset.submitted = '1';
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Launching...';
+    }
 });
 </script>
 @endpush
